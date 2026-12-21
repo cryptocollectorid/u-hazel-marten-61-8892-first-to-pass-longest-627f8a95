@@ -1,7 +1,23 @@
 // Longest palindromic substring length per input line.
 // Reads the single file /input/<id>.in and writes /output/<id>.out.
-// Manacher's algorithm: O(n) time per line, case-sensitive, every
-// printable ASCII character (including spaces) counts as written.
+//
+// Algorithm: Manacher's algorithm, run directly on the input Buffer
+// (one byte per character, printable ASCII only), so no per-line
+// string copies are made. Two linear passes per line:
+//   - odd radii  d1[i]: palindromes centered at i,   length 2*d1[i]-1
+//   - even radii d2[i]: palindromes centered at i-1|i, length 2*d2[i]
+// Each pass reuses the mirror radius inside the rightmost-reaching
+// palindrome found so far, which keeps the total work O(n) per line
+// even on adversarial inputs like 5,000 identical characters (where
+// naive center expansion is O(n^2) and substring search is O(n^3)).
+//
+// Edge cases, per the brief:
+//   - case-sensitive: "A" and "a" differ ("Abba" -> 2, not 4);
+//   - spaces and symbols are ordinary characters (" aba " -> 5);
+//   - an empty line is a real line and answers 0;
+//   - every line ends in LF, and nothing after the final LF is a line,
+//     so no extra answer is emitted for the trailing piece;
+//   - a whole-line palindrome short-circuits the even pass.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
